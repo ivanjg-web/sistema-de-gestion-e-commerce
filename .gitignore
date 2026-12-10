@@ -1,0 +1,27 @@
+.env
+
+/generated/prisma
+
+# Dependencias
+node_modules/
+
+# Archivos compilados y temporales
+dist/
+coverage/
+*.tsbuildinfo
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Cliente generado por Prisma
+/generated/
+
+# Logs
+*.log
+
+# Configuración local de herramientas
+.agents/
+.claude/
+.windsurf/
