@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Post,
   HttpCode,
@@ -14,6 +15,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
   ApiOperation,
+  ApiBody,
 } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { AuthService, AuthenticatedUser } from './auth.service.js';
@@ -21,6 +23,7 @@ import { LocalAuthGuard } from './guards/local-auth.guard.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 import { AuthResponseDto } from './dto/auth-response.dto.js';
 import { UserResponseDto } from '../users/dto/user-response.dto.js';
+import { LoginDto } from './dto/login.dto.js';
 
 type AuthenticatedRequest = Request & {
   user: AuthenticatedUser;
@@ -36,6 +39,7 @@ export class AuthController {
     description:
       'Permite a los usuarios registrados autenticarse mediante su correo electrónico y contraseña. Si las credenciales son válidas, devuelve un token JWT y los datos públicos del usuario.',
   })
+  @ApiBody({ type: LoginDto })
   @UseGuards(LocalAuthGuard)
   @Post('login')
   @HttpCode(HttpStatus.OK)
@@ -52,9 +56,9 @@ export class AuthController {
   }
 
   @ApiOperation({
-    summary: 'Consultar perfil autenticado',
+    summary: 'Consultar mi perfil',
     description:
-      'Devuelve los datos del usuario correspondiente al token JWT enviado en la solicitud. Requiere autenticación.',
+      'Obtiene los datos públicos del usuario autenticado mediante su token JWT. Permite identificar al usuario y conocer su rol para mantener y gestionar su sesión en la aplicación.',
   })
   @UseGuards(JwtAuthGuard)
   @Get('profile')
