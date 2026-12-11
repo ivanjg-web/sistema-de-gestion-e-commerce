@@ -158,23 +158,25 @@ model CartDetail {
 }
 
 model Order {
-  id                Int            @id @default(autoincrement())
-  userId            Int
-  createdById       Int?
-  status            OrderStatus    @default(PENDING)
-  source            OrderSource
-  deliveryMethod    DeliveryMethod
-  shippingAddress   String
-  city              String
-  deliveryReference String?
-  total             Decimal        @db.Decimal(10, 2)
-  paymentMethod     PaymentMethod
-  paymentStatus     PaymentStatus  @default(PENDING)
-  createdAt         DateTime       @default(now())
-  updatedAt         DateTime       @updatedAt
+  id                    Int            @id @default(autoincrement())
+  userId                Int
+  createdById           Int?
+  status                OrderStatus    @default(PENDING)
+  source                OrderSource
+  deliveryMethod        DeliveryMethod
+  shippingAddress       String
+  city                  String
+  deliveryReference     String?
+  total                 Decimal        @db.Decimal(10, 2)
+  paymentMethod         PaymentMethod
+  paymentStatus         PaymentStatus  @default(PENDING)
+  paymentTransactionId  String?        @unique
+  checkoutUrl           String?
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
 
-  user              User           @relation("OrderCustomer", fields: [userId], references: [id])
-  createdBy         User?          @relation("OrderCreator", fields: [createdById], references: [id])
+  user              User               @relation("OrderCustomer", fields: [userId], references: [id])
+  createdBy         User?              @relation("OrderCreator", fields: [createdById], references: [id])
   details           OrderDetail[]
 }
 

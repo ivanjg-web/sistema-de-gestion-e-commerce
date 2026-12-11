@@ -25,6 +25,8 @@ import { OrdersModule } from './orders/orders.module.js';
         DATABASE_URL: Joi.string().required(),
         JWT_SECRET: Joi.string().min(32).required(),
         JWT_EXPIRES_IN: Joi.string().required(),
+        MOCKPAY_BASE_URL: Joi.string().uri().required(),
+        MOCKPAY_SECRET_KEY: Joi.string().required(),
       }),
     }),
     PrismaModule,
