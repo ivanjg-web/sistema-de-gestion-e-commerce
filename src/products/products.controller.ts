@@ -63,6 +63,7 @@ export class ProductsController {
   }
 
   @Get()
+  @ApiBearerAuth()
   @UseGuards(OptionalJwtAuthGuard)
   @ApiOperation({ summary: 'Consultar el catálogo de productos' })
   @ApiOkResponse({ description: 'Listado de productos obtenido correctamente' })
@@ -70,13 +71,16 @@ export class ProductsController {
     @Query() filters: FindProductsDto,
     @Req() request: AuthenticatedRequest,
   ) {
-    const products = await this.productsService.findAll(filters);
     const role = request.user?.role ?? UserRole.CLIENTE_WEB;
+    const publicCatalog = role === UserRole.CLIENTE_WEB;
+
+    const products = await this.productsService.findAll(filters, publicCatalog);
 
     return products.map((product) => this.formatProduct(product, role));
   }
 
   @Get(':id')
+  @ApiBearerAuth()
   @UseGuards(OptionalJwtAuthGuard)
   @ApiOperation({ summary: 'Consultar un producto por su ID' })
   @ApiOkResponse({ description: 'Producto obtenido correctamente' })

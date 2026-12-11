@@ -225,6 +225,8 @@ model CashSession {
   openedById    Int
   openingAmount Decimal           @db.Decimal(10, 2)
   closingAmount Decimal?          @db.Decimal(10, 2)
+  expectedCash  Decimal?          @db.Decimal(10, 2)
+  difference    Decimal?          @db.Decimal(10, 2)
   status        CashSessionStatus @default(OPEN)
   openedAt      DateTime          @default(now())
   closedAt      DateTime?

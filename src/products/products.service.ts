@@ -55,10 +55,15 @@ export class ProductsService {
     });
   }
 
-  async findAll(filters: FindProductsDto) {
+  async findAll(filters: FindProductsDto, publicCatalog = false) {
     return this.prisma.product.findMany({
       where: {
         isActive: true,
+        ...(publicCatalog && {
+          stock: {
+            gt: 0,
+          },
+        }),
         ...(filters.categoryId !== undefined && {
           categoryId: filters.categoryId,
         }),

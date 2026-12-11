@@ -10,6 +10,8 @@ import { CategoriesModule } from './categories/categories.module.js';
 import { ProductsModule } from './products/products.module.js';
 import { CashSessionsModule } from './cash-sessions/cash-sessions.module.js';
 import { SalesModule } from './sales/sales.module.js';
+import { CartModule } from './cart/cart.module.js';
+import { OrdersModule } from './orders/orders.module.js';
 
 @Module({
   imports: [
@@ -32,6 +34,8 @@ import { SalesModule } from './sales/sales.module.js';
     ProductsModule,
     CashSessionsModule,
     SalesModule,
+    CartModule,
+    OrdersModule,
   ],
   controllers: [AppController],
   providers: [AppService],
