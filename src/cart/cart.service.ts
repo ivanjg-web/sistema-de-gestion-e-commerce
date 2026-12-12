@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+} from '@nestjs/common';
 
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AddCartItemDto } from './dto/add-cart-item.dto.js';
@@ -39,6 +43,7 @@ export class CartService {
         select: {
           id: true,
           isActive: true,
+          stock: true,
         },
       });
 
@@ -52,6 +57,25 @@ export class CartService {
         create: { userId },
       });
 
+      const existingItem = await tx.cartDetail.findUnique({
+        where: {
+          cartId_productId: {
+            cartId: cart.id,
+            productId: dto.productId,
+          },
+        },
+        select: {
+          quantity: true,
+        },
+      });
+
+      const totalQuantity = (existingItem?.quantity ?? 0) + dto.quantity;
+
+      if (totalQuantity > product.stock) {
+        throw new ConflictException(
+          'No hay suficiente inventario para agregar esa cantidad al carrito',
+        );
+      }
       return tx.cartDetail.upsert({
         where: {
           cartId_productId: {
@@ -76,7 +100,7 @@ export class CartService {
               name: true,
               sku: true,
               salePrice: true,
-              stock: true,
+              stock: false,
               isActive: true,
             },
           },
