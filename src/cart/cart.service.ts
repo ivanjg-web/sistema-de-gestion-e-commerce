@@ -26,7 +26,7 @@ export class CartService {
                 name: true,
                 sku: true,
                 salePrice: true,
-                stock: true,
+                stock: false,
                 isActive: true,
               },
             },
@@ -131,6 +131,23 @@ export class CartService {
       throw new NotFoundException('El producto no está en el carrito');
     }
 
+    const product = await this.prisma.product.findUnique({
+      where: { id: productId },
+      select: {
+        stock: true,
+        isActive: true,
+      },
+    });
+
+    if (!product || !product.isActive) {
+      throw new NotFoundException('Producto no encontrado o inactivo');
+    }
+
+    if (dto.quantity > product.stock) {
+      throw new ConflictException(
+        'No hay suficiente inventario para actualizar la cantidad del carrito',
+      );
+    }
     return this.prisma.cartDetail.update({
       where: { id: cartDetail.id },
       data: {
@@ -143,7 +160,7 @@ export class CartService {
             name: true,
             sku: true,
             salePrice: true,
-            stock: true,
+            stock: false,
             isActive: true,
           },
         },
