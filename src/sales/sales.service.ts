@@ -35,6 +35,18 @@ export class SalesService {
       throw new ConflictException('La sesión de caja no está abierta');
     }
 
+    if (dto.customerId) {
+      const customer = await client.user.findUnique({
+        where: { id: dto.customerId },
+        select: { id: true },
+      });
+
+      if (!customer) {
+        throw new NotFoundException(
+          'El comprador no está registrado o no existe',
+        );
+      }
+    }
     const products = await client.product.findMany({
       where: {
         id: {
