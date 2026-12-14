@@ -18,6 +18,10 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiTags,
+  ApiBadRequestResponse,
+  ApiUnauthorizedResponse,
+  ApiForbiddenResponse,
+  ApiConflictResponse,
 } from '@nestjs/swagger';
 import { Request } from 'express';
 import { UserRole } from '../../generated/prisma/enums.js';
@@ -67,6 +71,9 @@ export class ProductsController {
   @UseGuards(OptionalJwtAuthGuard)
   @ApiOperation({ summary: 'Consultar el catálogo de productos' })
   @ApiOkResponse({ description: 'Listado de productos obtenido correctamente' })
+  @ApiBadRequestResponse({
+    description: 'Parámetros de búsqueda inválidos',
+  })
   async findAll(
     @Query() filters: FindProductsDto,
     @Req() request: AuthenticatedRequest,
@@ -85,6 +92,9 @@ export class ProductsController {
   @ApiOperation({ summary: 'Consultar un producto por su ID' })
   @ApiOkResponse({ description: 'Producto obtenido correctamente' })
   @ApiNotFoundResponse({ description: 'Producto no encontrado' })
+  @ApiBadRequestResponse({
+    description: 'El ID del producto debe ser un número entero',
+  })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Req() request: AuthenticatedRequest,
@@ -101,6 +111,21 @@ export class ProductsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Registrar un producto' })
   @ApiCreatedResponse({ description: 'Producto creado correctamente' })
+  @ApiBadRequestResponse({
+    description: 'Los datos del producto son inválidos',
+  })
+  @ApiUnauthorizedResponse({
+    description: 'No autenticado',
+  })
+  @ApiForbiddenResponse({
+    description: 'No tienes permisos para registrar productos',
+  })
+  @ApiNotFoundResponse({
+    description: 'La categoría no existe o está inactiva',
+  })
+  @ApiConflictResponse({
+    description: 'Ya existe un producto con ese SKU',
+  })
   async create(@Body() dto: CreateProductDto) {
     return this.productsService.create(dto);
   }
@@ -112,6 +137,18 @@ export class ProductsController {
   @ApiOperation({ summary: 'Actualizar un producto' })
   @ApiOkResponse({ description: 'Producto actualizado correctamente' })
   @ApiNotFoundResponse({ description: 'Producto o categoría no encontrados' })
+  @ApiBadRequestResponse({
+    description: 'El ID o los datos del producto son inválidos',
+  })
+  @ApiUnauthorizedResponse({
+    description: 'No autenticado',
+  })
+  @ApiForbiddenResponse({
+    description: 'No tienes permisos para actualizar productos',
+  })
+  @ApiConflictResponse({
+    description: 'Ya existe un producto con ese SKU',
+  })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateProductDto,
@@ -126,6 +163,15 @@ export class ProductsController {
   @ApiOperation({ summary: 'Desactivar un producto' })
   @ApiOkResponse({ description: 'Producto desactivado correctamente' })
   @ApiNotFoundResponse({ description: 'Producto no encontrado' })
+  @ApiBadRequestResponse({
+    description: 'El ID del producto debe ser un número entero',
+  })
+  @ApiUnauthorizedResponse({
+    description: 'No autenticado',
+  })
+  @ApiForbiddenResponse({
+    description: 'No tienes permisos para desactivar productos',
+  })
   async remove(@Param('id', ParseIntPipe) id: number) {
     return this.productsService.remove(id);
   }

@@ -15,6 +15,11 @@ import {
   ApiTags,
   ApiOperation,
   ApiResponse,
+  ApiOkResponse,
+  ApiBadRequestResponse,
+  ApiUnauthorizedResponse,
+  ApiForbiddenResponse,
+  ApiNotFoundResponse,
 } from '@nestjs/swagger';
 import { Request } from 'express';
 import { UserRole } from '../../generated/prisma/client.js';
@@ -42,6 +47,15 @@ export class AddressesController {
 
   @ApiOperation({ summary: 'Crear una dirección' })
   @ApiResponse({ status: 201, description: 'Dirección creada exitosamente' })
+  @ApiBadRequestResponse({
+    description: 'Los datos enviados para crear la dirección no son válidos',
+  })
+  @ApiUnauthorizedResponse({
+    description: 'No has iniciado sesión',
+  })
+  @ApiForbiddenResponse({
+    description: 'No tienes permisos para esta operación',
+  })
   @Post()
   async create(
     @Req() request: AuthenticatedRequest,
@@ -58,6 +72,12 @@ export class AddressesController {
     status: 200,
     description: 'Direcciones obtenidas exitosamente',
   })
+  @ApiUnauthorizedResponse({
+    description: 'No has iniciado sesión',
+  })
+  @ApiForbiddenResponse({
+    description: 'No tienes permisos para esta operación',
+  })
   @Get()
   async findAll(@Req() request: AuthenticatedRequest) {
     return {
@@ -67,8 +87,21 @@ export class AddressesController {
   }
 
   @ApiOperation({ summary: 'Obtener una dirección por ID' })
-  @ApiResponse({ status: 200, description: 'Dirección obtenida exitosamente' })
-  @ApiResponse({ status: 404, description: 'La dirección no existe' })
+  @ApiOkResponse({
+    description: 'Dirección obtenida exitosamente',
+  })
+  @ApiBadRequestResponse({
+    description: 'El identificador debe ser un número entero válido',
+  })
+  @ApiNotFoundResponse({
+    description: 'La dirección no existe o no pertenece al usuario',
+  })
+  @ApiUnauthorizedResponse({
+    description: 'No has iniciado sesión',
+  })
+  @ApiForbiddenResponse({
+    description: 'No tienes permisos para esta operación',
+  })
   @Get(':id')
   async findOne(
     @Req() request: AuthenticatedRequest,
@@ -81,11 +114,21 @@ export class AddressesController {
   }
 
   @ApiOperation({ summary: 'Actualizar una dirección' })
-  @ApiResponse({
-    status: 200,
+  @ApiOkResponse({
     description: 'Dirección actualizada exitosamente',
   })
-  @ApiResponse({ status: 404, description: 'La dirección no existe' })
+  @ApiBadRequestResponse({
+    description: 'El identificador o los datos enviados no son válidos',
+  })
+  @ApiNotFoundResponse({
+    description: 'La dirección no existe o no pertenece al usuario',
+  })
+  @ApiUnauthorizedResponse({
+    description: 'No has iniciado sesión',
+  })
+  @ApiForbiddenResponse({
+    description: 'No tienes permisos para esta operación',
+  })
   @Patch(':id')
   async update(
     @Req() request: AuthenticatedRequest,
@@ -99,8 +142,21 @@ export class AddressesController {
   }
 
   @ApiOperation({ summary: 'Eliminar una dirección' })
-  @ApiResponse({ status: 200, description: 'Dirección eliminada exitosamente' })
-  @ApiResponse({ status: 404, description: 'La dirección no existe' })
+  @ApiOkResponse({
+    description: 'Dirección eliminada exitosamente',
+  })
+  @ApiBadRequestResponse({
+    description: 'El identificador debe ser un número entero válido',
+  })
+  @ApiNotFoundResponse({
+    description: 'La dirección no existe o no pertenece al usuario',
+  })
+  @ApiUnauthorizedResponse({
+    description: 'No has iniciado sesión',
+  })
+  @ApiForbiddenResponse({
+    description: 'No tienes permisos para esta operación',
+  })
   @Delete(':id')
   async remove(
     @Req() request: AuthenticatedRequest,

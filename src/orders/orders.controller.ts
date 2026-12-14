@@ -37,7 +37,7 @@ interface AuthenticatedRequest extends Request {
   };
 }
 
-@ApiTags('Orders')
+@ApiTags('Órdenes')
 @ApiBearerAuth()
 @Controller('orders')
 @UseGuards(JwtAuthGuard, RolesGuard)
